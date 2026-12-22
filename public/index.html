@@ -246,10 +246,10 @@ async function paintMonitor(){
   try{
     if(at==='Admin'){
       const d=await api('adminMonitor');
-      html=`<h2>${ic('chart')}Monitoring</h2><ul>${row(d.ok?'✅ IVASMS tersambung':'⚠️ IVASMS gangguan',d.error||`Cek terakhir ${jam(d.checkedAt)}, tiap ${d.interval} detik`)}${row(d.recent,'SMS 30 menit terakhir')}${row(d.notify?'Aktif':'Mati','Notifikasi Telegram')}</ul><h2>Pemakaian API key</h2>${list(d.usage.map(u=>row(u.userId,`${u.count} request, terakhir ${u.last} jam ${jam(u.lastAt)}`)),'Belum ada pemakaian sejak bot menyala.')}`;
+      html=`<h2>${ic('chart')}Monitoring</h2><ul>${row(d.ok?'✅ IVASMS tersambung':'⚠️ IVASMS gangguan',d.error||`Cek terakhir ${jam(d.checkedAt)}, tiap ${d.interval} detik`)}${row(d.recent,'SMS 30 menit terakhir')}${row(d.notify?'Aktif':'Mati','Notifikasi Telegram')}</ul><h2>Pemakaian API key</h2>${list(d.usage.map(u=>row(u.userId,`${u.count} request, terakhir ${u.last} jam ${jam(u.lastAt)}`)),'Belum ada pemakaian.')}`;
     }else{
       const[d,k]=await Promise.all([api('live'),api('apikey')]),u=k.usage;
-      html=`<ul>${row(d.ok?'✅ Real time':'⚠️ IVASMS gangguan',`Data IVASMS dicek ${jam(d.checkedAt)}, tiap ${d.interval} detik`)}${k.has?row(u?u.count+' request':'Belum dipakai',u?`Key Anda, terakhir ${u.last} jam ${jam(u.lastAt)}`:'Pemakaian key sejak bot menyala'):''}</ul>`;
+      html=`<ul>${row(d.ok?'✅ Real time':'⚠️ IVASMS gangguan',`Data IVASMS dicek ${jam(d.checkedAt)}, tiap ${d.interval} detik`)}${k.has?row(u?u.count+' request':'Belum dipakai',u?`Key Anda, terakhir ${u.last} jam ${jam(u.lastAt)}`:'Total pemakaian key'):''}</ul>`;
     }
   }catch(e){html=`<p><small>${e.status===404?'Monitoring aktif setelah bot diperbarui.':esc(e.message)}</small></p>`}
   const box=$('#mon');if(box&&at===tab)box.innerHTML=html;
