@@ -1,0 +1,151 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Gacha Nokos</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path fill='%23ffc933' d='M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z'/><rect x='17' y='24' width='30' height='28' rx='8' fill='%23141b3c'/><g fill='%23fff'><circle cx='25' cy='31' r='3.5'/><circle cx='32' cy='38' r='3.5'/><circle cx='39' cy='45' r='3.5'/></g></svg>"><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1fc;--card:#fff;--ink:#141b3c;--mute:#5d678c;--line:#d8ddf2;--blue:#3a49e0;--sim:#ffc933}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1433;--card:#1a2150;--ink:#eef0ff;--mute:#9ba5d4;--line:#2d376f;--blue:#6573ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Sora,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px 110px}
+h1{font-size:28px;letter-spacing:-.03em;margin:0 0 20px;display:flex;justify-content:space-between;align-items:center}
+#live{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:0}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:2;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav:empty{display:none}
+nav button{flex:1 0 68px;background:none;color:var(--mute);padding:6px 2px;font-size:11px;font-weight:600;border-radius:14px}
+nav button span{display:block;font-size:20px}nav button[aria-current]{background:var(--blue);color:#fff}
+button,input,select,textarea{font:inherit;border-radius:14px;border:1px solid var(--line);padding:13px 16px}
+button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;cursor:pointer;margin:0 6px 8px 0}button:disabled{opacity:.5}
+input,select,textarea{width:100%;background:var(--card);color:var(--ink);margin-bottom:10px}textarea{min-height:130px}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+li>div{min-width:0}li b{display:block;font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}li button{margin:0;padding:9px 14px}
+li.sim{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);border-left:0;position:relative;padding:18px 16px 18px 68px}
+li.sim::before{content:"";position:absolute;left:16px;width:36px;height:28px;border-radius:7px;background:linear-gradient(90deg,transparent 47%,#9a7410 47% 53%,transparent 53%),linear-gradient(transparent 46%,#9a7410 46% 54%,transparent 54%),var(--sim)}
+small{color:var(--mute);display:block}hr{border:0;border-top:1px solid var(--line);margin:20px 0}pre{white-space:pre-wrap}
+img{max-width:100%;border-radius:16px}a{color:var(--blue)}#msg{min-height:24px;color:var(--mute)}:focus-visible{outline:3px solid var(--sim)}
+.brand{display:flex;align-items:center;gap:10px}.brand svg{width:42px;height:42px}.brand em{font-style:normal;color:var(--blue);margin-left:-4px}
+.hero{text-align:center;padding:32px 0 20px}.hero svg{width:110px;height:110px;transform:rotate(-6deg);filter:drop-shadow(0 12px 0 var(--line))}.hero p{color:var(--mute)}
+h2{font-size:18px;margin:8px 0 10px}
+</style>
+<main><h1><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffc933" d="M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/><rect x="17" y="24" width="30" height="28" rx="8" fill="#141b3c"/><g fill="#fff"><circle cx="25" cy="31" r="3.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="39" cy="45" r="3.5"/></g></svg>Gacha<em>Nokos</em></span> <span id="live" role="status"></span></h1><nav></nav><div id="view"></div><p id="msg" role="status"></p></main>
+<script>
+const $=s=>document.querySelector(s);let token=null,tab='Nomor';
+try{token=localStorage.getItem('t')}catch{}
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const say=t=>$('#msg').textContent=t;
+async function api(name,body={}){
+  if(window.Telegram?.WebApp?.initData&&['mp3','tiktok','sticker'].includes(name))body={...body,toChat:true};
+  const send=()=>fetch('/api/'+name,{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify(body)});
+  let r=await send();
+  const initData=window.Telegram?.WebApp?.initData;
+  // Sesi hilang (mis. bot restart): di dalam Telegram, masuk ulang lalu ulangi sekali.
+  if(r.status===401&&initData&&name!=='login'){token=(await api('login',{initData})).token;try{localStorage.setItem('t',token)}catch{}r=await send()}
+  if(r.ok&&!r.headers.get('content-type').includes('json')){
+    const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=decodeURIComponent(r.headers.get('x-filename'));a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);return{more:r.headers.has('x-more')};
+  }
+  const d=await r.json().catch(()=>({error:'Server bot tidak bisa dihubungi.'}));
+  if(!r.ok)throw Error(d.error);return d;
+}
+const row=(a,b,extra='')=>`<li><div><b>${esc(a)}</b><small>${esc(b)}</small></div>${extra}</li>`;
+const copy=v=>`<button data-copy="${esc(v)}">Salin</button>`;
+const list=(rows,empty)=>rows.length?`<ul>${rows.join('')}</ul>`:`<p>${empty}</p>`;
+const numbers=d=>list(d.numbers.map(n=>row('+'+n,'OTP muncul di tab Pesan selama 30 menit',copy(n)).replace('<li>','<li class="sim">')),'Tidak ada nomor yang cocok.');
+const form=(id,hint,label)=>`<input id="${id}" placeholder="${hint}" inputmode="numeric"><button data-act="${id}">${label}</button><div id="out"></div>`;
+const views={
+  Nomor:async()=>{const d=await api('stock');return `<select id="range" aria-label="Range">${d.ranges.map(r=>`<option value="${esc(r.range)}">${esc(r.range)} (${r.count} nomor)</option>`).join('')}</select><select id="mode" aria-label="Filter WhatsApp"><option value="all">Semua nomor</option><option value="wa">Terdaftar WhatsApp</option><option value="nowa">Belum terdaftar WhatsApp</option></select><button data-act="gacha">Ambil nomor</button><div id="out"></div>`},
+  Cari:async()=>form('search','Digit nomor, misal 9745','Cari nomor'),
+  Pesan:async()=>{const d=await api('inbox');return list(d.messages.map(m=>row(m.otp||'SMS',`+${m.number}: ${m.text}`,m.otp?copy(m.otp):'')),'Belum ada SMS untuk nomor Anda.')},
+  Traffic:async()=>{const d=await api('traffic');return list(d.rows.map(r=>row(r.range,`${r.count} SMS, ${r.pct}%`)),'Belum ada SMS dalam 30 menit terakhir.')},
+  WhatsApp:async()=>{const d=await api('status');return `<p>${d.linked?'Akun tertaut.':'Belum tertaut.'} ${esc(d.message)}</p>${d.qr?`<img src="${esc(d.qr)}" alt="QR penautan WhatsApp">`:''}${d.code?`<ul>${row(d.code,'Kode pairing',copy(d.code))}</ul>`:''}`+(d.linked?'<textarea id="bulk" placeholder="Satu nomor per baris"></textarea><input type="file" id="txt" accept=".txt" aria-label="File TXT"><button data-act="bulk">Cek nomor</button><div id="out"></div>'+'<p><button data-act="logout">Putuskan WhatsApp</button></p>':form('pair','Nomor Anda, misal 628123456789','Minta kode')+' <button data-act="pair" data-method="qr">Tautkan via QR</button><p><button data-act="refresh">Perbarui status</button></p>')},
+};
+const field=(id,hint,act,label)=>`<input id="${id}" placeholder="${hint}"><button data-act="${act}">${label}</button>`;
+views.Fun=async()=>`<h2>🎵 Musik</h2>${field('q','Judul lagu atau tautan YouTube','music','Cari lagu')}<div id="out"></div><hr><h2>🎬 TikTok</h2>${field('tt','Tautan TikTok','tiktok','Unduh video')} <button data-act="audio">Unduh audio</button><hr><h2>🖼️ Stiker</h2><input type="file" id="st" accept="image/*,video/*" aria-label="Foto atau video"><button data-act="sticker">Buat stiker</button>`;
+const adminView=async()=>{const d=await api('adminStatus');return `<p>API key ${d.hasKey?'terpasang':'belum ada'}, notifikasi ${d.notify?'aktif':'mati'}, ${d.users} user.</p>${field('key','API key IVASMS baru','setKey','Simpan key')}<p><button data-act="notify" data-on="${d.notify?'':1}">${d.notify?'Matikan':'Aktifkan'} notifikasi</button> <button data-act="delKey">Hapus key</button></p><textarea id="bc" placeholder="Pesan broadcast"></textarea><button data-act="broadcast">Kirim ke semua user</button><p>${esc(d.broadcast)} <button data-act="refresh">Perbarui</button></p><button data-act="backup">Unduh backup</button><hr><button data-act="stats" data-days="7">Statistik 7 hari</button><button data-act="stats" data-days="30">Statistik 30 hari</button><div id="out"></div>`};
+let songs=[],report=[],support=null;
+const icons={Nomor:'📞',Cari:'🔎',Pesan:'💬',Traffic:'📈',WhatsApp:'✅',Fun:'🎉',Akun:'📊',Admin:'⚙️'};
+views.Akun=async()=>{const d=await api('status');return `<ul>${row(d.linked?'Tertaut':'Belum tertaut','WhatsApp checker')}</ul>${support?`<p><a href="${esc(support)}" target="_blank" rel="noopener">Hubungi support</a></p>`:''}<button data-act="signout">Keluar dari web</button>`};
+function loginView(note=''){
+  token=null;try{localStorage.removeItem('t')}catch{}
+  $('nav').innerHTML='';$('#live').textContent='';
+  $('#view').innerHTML='<div class="hero"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffc933" d="M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/><rect x="17" y="24" width="30" height="28" rx="8" fill="#141b3c"/><g fill="#fff"><circle cx="25" cy="31" r="3.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="39" cy="45" r="3.5"/></g></svg><p>Ambil nomor, pantau OTP, dan cek WhatsApp dari satu tempat.</p></div><input id="pw" type="password" autocomplete="current-password" placeholder="Sandi web" aria-label="Sandi web"><button data-act="signin">Masuk</button><p><small>Bukan pemilik bot? Buka web lewat tombol di bot Telegram, langsung masuk.</small></p>';
+  say(note);
+}
+const base64=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(f)});
+async function run(act,b){
+  if(act==='music'){songs=(await api('music',{query:$('#q').value})).results;$('#out').innerHTML=list(songs.map((s,i)=>row(s.title,s.artist,`<button data-act="mp3" data-i="${i}">MP3</button>`)),'Tidak ditemukan.')}
+  else if(act==='mp3')await api('mp3',songs[b.dataset.i]);
+  else if(act==='tiktok'||act==='audio'){let i=0,d;do d=await api('tiktok',{url:$('#tt').value,audio:act==='audio',i:i++});while(d.more&&i<35)}
+  else if(act==='sticker'){const f=$('#st').files[0];if(!f||f.size>3e6)throw Error('Pilih file maksimal 3 MB.');await api('sticker',{type:f.type,data:await base64(f)})}
+  else if(act==='stats'){const d=await api('ivStats',{days:b.dataset.days}),m=d.summary;
+    $('#out').innerHTML=list([row(m.total_messages,`Pesan dalam ${d.days} hari (A2P ${m.a2p_messages}, P2P ${m.p2p_messages})`),row(d.total,'Total nomor IVASMS'),...d.numbers.map(n=>row('+'+n.number,n.range,copy(n.number)))],'')}
+  else if(act==='report'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report.join('\n')],{type:'text/plain'}));a.download='hasil-cek.txt';a.click()}
+  else if(act==='bulk'){
+    const f=$('#txt').files[0],nums=(f?await f.text():$('#bulk').value).split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).slice(0,500),out=[];
+    for(const n of nums){try{const d=await api('check',{phone:n});out.push(`${d.number}: ${{registered:'terdaftar',unregistered:'belum terdaftar'}[d.status]||'tidak diketahui'}`)}catch(e){out.push(`${n}: ${e.message}`)}
+      $('#out').innerHTML=`<pre>${esc(out.join('\n'))}</pre>`;say(`${out.length}/${nums.length}`);await new Promise(r=>setTimeout(r,1600))}
+    report=out;$('#out').insertAdjacentHTML('beforeend','<button data-act="report">Unduh laporan TXT</button>');
+  }
+  else return false;
+  return true;
+}
+async function show(){
+  $('nav').innerHTML=Object.keys(views).map(n=>`<button ${n===tab?'aria-current="page"':''} data-tab="${n}"><span aria-hidden="true">${icons[n]}</span>${n}</button>`).join('');
+  say('Memuat…');const at=tab;
+  try{const html=await views[at]();if(at===tab){$('#view').innerHTML=shown=html;say('')}}catch(e){$('#view').innerHTML='';say(e.message)}
+}
+document.onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const{tab:t,act,copy:c}=b.dataset;
+  if(t){tab=t;return show()}
+  if(c){await navigator.clipboard.writeText(c);return say('Disalin.')}
+  if(act==='signout')return loginView('Anda sudah keluar.');
+  if(act==='signin'){b.disabled=true;try{token=(await api('login',{password:$('#pw').value})).token;try{localStorage.setItem('t',token)}catch{}say('');await enter()}catch(err){say(err.message)}finally{b.disabled=false}return}
+  b.disabled=true;say('Memproses…');
+  try{
+    if(await run(act,b))return say(window.Telegram?.WebApp?.initData&&['mp3','tiktok','audio','sticker'].includes(act)?'Terkirim ke chat bot.':'Selesai.');
+    if(act==='gacha')$('#out').innerHTML=numbers(await api('gacha',{range:$('#range').value,mode:$('#mode').value}));
+    else if(act==='search')$('#out').innerHTML=numbers(await api('search',{digits:$('#search').value}));
+    else if(act==='check'){const d=await api('check',{phone:$('#check').value});$('#out').innerHTML=`<ul>${row(d.number,{registered:'Terdaftar di WhatsApp',unregistered:'Belum terdaftar'}[d.status]||'Tidak diketahui')}</ul>`}
+    else if(act==='backup')await api('backup');
+    else{if(act!=='refresh'){if((act==='delKey'||act==='broadcast')&&!confirm('Lanjutkan?'))return say('');await api(act,{pair:()=>({phone:$('#pair').value,method:b.dataset.method}),setKey:()=>({key:$('#key').value}),notify:()=>({on:!!b.dataset.on}),broadcast:()=>({text:$('#bc').value})}[act]?.())}if(act==='pair')await new Promise(r=>setTimeout(r,5000));return await show()}
+    say('');
+  }catch(err){say(err.message)}finally{b.disabled=false}
+};
+// Realtime: segarkan otomatis selama layar terbuka. Jeda per tab dalam detik.
+const every={Akun:15,Nomor:60,Pesan:10,Traffic:20,WhatsApp:5};
+let shown='',last=Date.now(),otpAt=0,newest=null,ticking=false;
+async function watchOtp(){
+  const m=(await api('inbox')).messages,top=m.reduce((a,x)=>String(x.at)>String(a?.at??'')?x:a,null);
+  const key=top?top.number+top.at+top.text:'';
+  if(newest!==null&&key&&key!==newest){say(`SMS baru +${top.number}${top.otp?': '+top.otp:''}`);navigator.vibrate?.(200)}
+  newest=key;
+}
+async function tick(){
+  if(!token||document.hidden||ticking)return;ticking=true;
+  try{
+    const now=Date.now(),at=tab;
+    if(now-otpAt>=20000){otpAt=now;await watchOtp()}
+    if(every[at]&&now-last>=every[at]*1000){
+      last=now;const html=await views[at]();
+      if(at===tab&&html!==shown){
+        if(at==='Nomor'){const t=document.createElement('div');t.innerHTML=html;const s=$('#range'),v=s?.value;if(s){s.innerHTML=t.querySelector('#range').innerHTML;s.value=v}}
+        else $('#view').innerHTML=html;
+        shown=html;
+      }
+    }
+    $('#live').textContent='● Online';
+  }catch(e){$('#live').textContent='○ '+e.message}finally{ticking=false}
+}
+setInterval(tick,2000);
+async function enter(){
+  try{const me=await api('me');support=me.support;if(me.admin)views.Admin=adminView;else delete views.Admin}catch(e){return loginView(e.message)}
+  tab='Nomor';show();
+}
+async function start(){
+  const code=new URLSearchParams(location.hash.slice(1)).get('login');
+  if(code){history.replaceState(null,'','/');try{token=(await api('login',{code})).token;try{localStorage.setItem('t',token)}catch{}}catch(e){return say(e.message)}}
+  const tg=window.Telegram?.WebApp;
+  if(tg?.initData){tg.ready();tg.expand();try{token=(await api('login',{initData:tg.initData})).token}catch(e){return loginView(e.message)}}
+  if(!token)return loginView();
+  await enter();
+}
+start();
+</script></html>
