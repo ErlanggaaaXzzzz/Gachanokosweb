@@ -1,29 +1,46 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Gacha Nokos</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path fill='%23ffc933' d='M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z'/><rect x='17' y='24' width='30' height='28' rx='8' fill='%23141b3c'/><g fill='%23fff'><circle cx='25' cy='31' r='3.5'/><circle cx='32' cy='38' r='3.5'/><circle cx='39' cy='45' r='3.5'/></g></svg>"><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1fc;--card:#fff;--ink:#141b3c;--mute:#5d678c;--line:#d8ddf2;--blue:#3a49e0;--sim:#ffc933}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1433;--card:#1a2150;--ink:#eef0ff;--mute:#9ba5d4;--line:#2d376f;--blue:#6573ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Sora,system-ui,sans-serif}
+:root{--bg:#e6e9ff;--ink:#141b3c;--mute:#47507a;--blue:#3a49e0;--sim:#ffc933;--glass:rgba(255,255,255,.45);--edge:rgba(255,255,255,.7);--shade:0 8px 32px rgba(31,38,135,.16);--blob1:#8ea2ff;--blob2:#ff9ecb;--blob3:#6fe0d2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b0f2a;--ink:#f1f2ff;--mute:#b6bdea;--blue:#6573ff;--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.16);--shade:0 8px 32px rgba(0,0,0,.35);--blob1:#3b46c9;--blob2:#8b2f7a;--blob3:#12706f}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.55 Sora,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 12% 12%,var(--blob1),transparent 42%),radial-gradient(circle at 92% 34%,var(--blob2),transparent 40%),radial-gradient(circle at 22% 82%,var(--blob3),transparent 44%)}
 main{max-width:560px;margin:auto;padding:20px 16px 110px}
 h1{font-size:28px;letter-spacing:-.03em;margin:0 0 20px;display:flex;justify-content:space-between;align-items:center}
 #live{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:0}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:2;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav,li,input,select,textarea,.hero,pre{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:var(--shade)}
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;right:10px;z-index:2;display:flex;overflow-x:auto;border-radius:24px;padding:6px}
 nav:empty{display:none}
-nav button{flex:1 0 68px;background:none;color:var(--mute);padding:6px 2px;font-size:11px;font-weight:600;border-radius:14px}
-nav button span{display:block;font-size:20px}nav button[aria-current]{background:var(--blue);color:#fff}
-button,input,select,textarea{font:inherit;border-radius:14px;border:1px solid var(--line);padding:13px 16px}
-button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;cursor:pointer;margin:0 6px 8px 0}button:disabled{opacity:.5}
-input,select,textarea{width:100%;background:var(--card);color:var(--ink);margin-bottom:10px}textarea{min-height:130px}
+nav button{flex:1 0 68px;background:none;border-color:transparent;box-shadow:none;color:var(--mute);margin:0;padding:8px 2px;font-size:11px;font-weight:600;border-radius:18px}
+nav button .i{display:block;margin:0 auto 4px;width:22px;height:22px}nav button[aria-current]{background:var(--blue);color:#fff}
+button,input,select,textarea{font:inherit;border-radius:16px;padding:13px 16px}
+button{background:linear-gradient(135deg,var(--blue),#7b5cf0);border:1px solid var(--edge);color:#fff;font-weight:600;cursor:pointer;margin:0 6px 8px 0;box-shadow:var(--shade)}button:disabled{opacity:.5}
+input,select,textarea{width:100%;color:var(--ink);margin-bottom:10px}textarea{min-height:130px}::placeholder{color:var(--mute)}option{background:var(--bg);color:var(--ink)}
 ul{list-style:none;padding:0}
-li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:20px;padding:14px 16px;margin-bottom:10px}
 li>div{min-width:0}li b{display:block;font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}li button{margin:0;padding:9px 14px}
-li.sim{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);border-left:0;position:relative;padding:18px 16px 18px 68px}
+li.sim{position:relative;padding:18px 16px 18px 68px}
 li.sim::before{content:"";position:absolute;left:16px;width:36px;height:28px;border-radius:7px;background:linear-gradient(90deg,transparent 47%,#9a7410 47% 53%,transparent 53%),linear-gradient(transparent 46%,#9a7410 46% 54%,transparent 54%),var(--sim)}
-small{color:var(--mute);display:block}hr{border:0;border-top:1px solid var(--line);margin:20px 0}pre{white-space:pre-wrap}
-img{max-width:100%;border-radius:16px}a{color:var(--blue)}#msg{min-height:24px;color:var(--mute)}:focus-visible{outline:3px solid var(--sim)}
+small{color:var(--mute);display:block}hr{border:0;border-top:1px solid var(--edge);margin:20px 0}pre{white-space:pre-wrap;border-radius:20px;padding:14px 16px}
+img{max-width:100%;border-radius:16px}a{color:var(--ink)}#msg{min-height:24px;color:var(--mute)}:focus-visible{outline:3px solid var(--sim)}
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:42px;height:42px}.brand em{font-style:normal;color:var(--blue);margin-left:-4px}
-.hero{text-align:center;padding:32px 0 20px}.hero svg{width:110px;height:110px;transform:rotate(-6deg);filter:drop-shadow(0 12px 0 var(--line))}.hero p{color:var(--mute)}
-h2{font-size:18px;margin:8px 0 10px}
+.hero{text-align:center;padding:28px 20px;margin:0 0 16px;border-radius:28px}.hero svg{width:110px;height:110px;transform:rotate(-6deg)}.hero p{color:var(--mute);margin-bottom:0}
+h2{font-size:18px;margin:8px 0 10px;display:flex;align-items:center;gap:10px}
+.i{display:inline-block;width:20px;height:20px;flex:none;vertical-align:-4px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.wa{color:#1faf54}nav button[aria-current] .wa{color:#fff}.tg{color:#229ed9}.yt{color:#f03}.tt{color:var(--ink)}
+.i.wa{--m:url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/whatsapp.svg")}
+.i.tg{--m:url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/telegram.svg")}
+.i.yt{--m:url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/youtube.svg")}
+.i.tt{--m:url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/tiktok.svg")}
+.i.sim{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3h8l4 4v14H6z'/><path d='M9 12h6v5H9z'/></svg>")}
+.i.search{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7'/><path d='m20 20-4-4'/></svg>")}
+.i.chat{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5h16v11H9l-5 4z'/></svg>")}
+.i.chart{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m4 17 5-6 4 3 7-8'/><path d='M15 6h5v5'/></svg>")}
+.i.spark{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'/></svg>")}
+.i.user{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21c1-9 15-9 16 0'/></svg>")}
+.i.gear{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16M4 17h16'/><circle cx='9' cy='7' r='2.5'/><circle cx='15' cy='17' r='2.5'/></svg>")}
+.i.sticker{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4h16v10l-6 6H4z'/><path d='M14 20v-6h6'/></svg>")}
+.i.lock{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/></svg>")}
 </style>
 <main><h1><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffc933" d="M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/><rect x="17" y="24" width="30" height="28" rx="8" fill="#141b3c"/><g fill="#fff"><circle cx="25" cy="31" r="3.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="39" cy="45" r="3.5"/></g></svg>Gacha<em>Nokos</em></span> <span id="live" role="status"></span></h1><nav></nav><div id="view"></div><p id="msg" role="status"></p></main>
 <script>
@@ -31,6 +48,7 @@ const $=s=>document.querySelector(s);let token=null,tab='Nomor';
 try{token=localStorage.getItem('t')}catch{}
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const say=t=>$('#msg').textContent=t;
+const ic=n=>`<span class="i ${n}" aria-hidden="true"></span>`;
 async function api(name,body={}){
   if(window.Telegram?.WebApp?.initData&&['mp3','tiktok','sticker'].includes(name))body={...body,toChat:true};
   const send=()=>fetch('/api/'+name,{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify(body)});
@@ -55,18 +73,18 @@ const views={
   Cari:async()=>form('search','Digit nomor, misal 9745','Cari nomor'),
   Pesan:async()=>{const d=await api('inbox');return list(d.messages.map(m=>row(m.otp||'SMS',`+${m.number}: ${m.text}`,m.otp?copy(m.otp):'')),'Belum ada SMS untuk nomor Anda.')},
   Traffic:async()=>{const d=await api('traffic');return list(d.rows.map(r=>row(r.range,`${r.count} SMS, ${r.pct}%`)),'Belum ada SMS dalam 30 menit terakhir.')},
-  WhatsApp:async()=>{const d=await api('status');return `<p>${d.linked?'Akun tertaut.':'Belum tertaut.'} ${esc(d.message)}</p>${d.qr?`<img src="${esc(d.qr)}" alt="QR penautan WhatsApp">`:''}${d.code?`<ul>${row(d.code,'Kode pairing',copy(d.code))}</ul>`:''}`+(d.linked?'<textarea id="bulk" placeholder="Satu nomor per baris"></textarea><input type="file" id="txt" accept=".txt" aria-label="File TXT"><button data-act="bulk">Cek nomor</button><div id="out"></div>'+'<p><button data-act="logout">Putuskan WhatsApp</button></p>':form('pair','Nomor Anda, misal 628123456789','Minta kode')+' <button data-act="pair" data-method="qr">Tautkan via QR</button><p><button data-act="refresh">Perbarui status</button></p>')},
+  WhatsApp:async()=>{const d=await api('status');return `<h2>${ic('wa')}WhatsApp</h2><p>${d.linked?'Akun tertaut.':'Belum tertaut.'} ${esc(d.message)}</p>${d.qr?`<img src="${esc(d.qr)}" alt="QR penautan WhatsApp">`:''}${d.code?`<ul>${row(d.code,'Kode pairing',copy(d.code))}</ul>`:''}`+(d.linked?'<textarea id="bulk" placeholder="Satu nomor per baris"></textarea><input type="file" id="txt" accept=".txt" aria-label="File TXT"><button data-act="bulk">Cek nomor</button><div id="out"></div>'+'<p><button data-act="logout">Putuskan WhatsApp</button></p>':form('pair','Nomor Anda, misal 628123456789','Minta kode')+' <button data-act="pair" data-method="qr">Tautkan via QR</button><p><button data-act="refresh">Perbarui status</button></p>')},
 };
 const field=(id,hint,act,label)=>`<input id="${id}" placeholder="${hint}"><button data-act="${act}">${label}</button>`;
-views.Fun=async()=>`<h2>🎵 Musik</h2>${field('q','Judul lagu atau tautan YouTube','music','Cari lagu')}<div id="out"></div><hr><h2>🎬 TikTok</h2>${field('tt','Tautan TikTok','tiktok','Unduh video')} <button data-act="audio">Unduh audio</button><hr><h2>🖼️ Stiker</h2><input type="file" id="st" accept="image/*,video/*" aria-label="Foto atau video"><button data-act="sticker">Buat stiker</button>`;
+views.Fun=async()=>`<h2>${ic('yt')}Musik</h2>${field('q','Judul lagu atau tautan YouTube','music','Cari lagu')}<div id="out"></div><hr><h2>${ic('tt')}TikTok</h2>${field('tt','Tautan TikTok','tiktok','Unduh video')} <button data-act="audio">Unduh audio</button><hr><h2>${ic('sticker')}Stiker</h2><input type="file" id="st" accept="image/*,video/*" aria-label="Foto atau video"><button data-act="sticker">Buat stiker</button>`;
 const adminView=async()=>{const d=await api('adminStatus');return `<p>API key ${d.hasKey?'terpasang':'belum ada'}, notifikasi ${d.notify?'aktif':'mati'}, ${d.users} user.</p>${field('key','API key IVASMS baru','setKey','Simpan key')}<p><button data-act="notify" data-on="${d.notify?'':1}">${d.notify?'Matikan':'Aktifkan'} notifikasi</button> <button data-act="delKey">Hapus key</button></p><textarea id="bc" placeholder="Pesan broadcast"></textarea><button data-act="broadcast">Kirim ke semua user</button><p>${esc(d.broadcast)} <button data-act="refresh">Perbarui</button></p><button data-act="backup">Unduh backup</button><hr><button data-act="stats" data-days="7">Statistik 7 hari</button><button data-act="stats" data-days="30">Statistik 30 hari</button><div id="out"></div>`};
 let songs=[],report=[],support=null;
-const icons={Nomor:'📞',Cari:'🔎',Pesan:'💬',Traffic:'📈',WhatsApp:'✅',Fun:'🎉',Akun:'📊',Admin:'⚙️'};
-views.Akun=async()=>{const d=await api('status');return `<ul>${row(d.linked?'Tertaut':'Belum tertaut','WhatsApp checker')}</ul>${support?`<p><a href="${esc(support)}" target="_blank" rel="noopener">Hubungi support</a></p>`:''}<button data-act="signout">Keluar dari web</button>`};
+const icons={Nomor:'sim',Cari:'search',Pesan:'chat',Traffic:'chart',WhatsApp:'wa',Fun:'spark',Akun:'user',Admin:'gear'};
+views.Akun=async()=>{const d=await api('status');return `<ul>${row(d.linked?'Tertaut':'Belum tertaut','WhatsApp checker',ic('wa'))}</ul>${support?`<p><a href="${esc(support)}" target="_blank" rel="noopener">${ic('tg')} Hubungi support</a></p>`:''}<button data-act="signout">Keluar dari web</button>`};
 function loginView(note=''){
   token=null;try{localStorage.removeItem('t')}catch{}
   $('nav').innerHTML='';$('#live').textContent='';
-  $('#view').innerHTML='<div class="hero"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffc933" d="M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/><rect x="17" y="24" width="30" height="28" rx="8" fill="#141b3c"/><g fill="#fff"><circle cx="25" cy="31" r="3.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="39" cy="45" r="3.5"/></g></svg><p>Ambil nomor, pantau OTP, dan cek WhatsApp dari satu tempat.</p></div><input id="pw" type="password" autocomplete="current-password" placeholder="Sandi web" aria-label="Sandi web"><button data-act="signin">Masuk</button><p><small>Bukan pemilik bot? Buka web lewat tombol di bot Telegram, langsung masuk.</small></p>';
+  $('#view').innerHTML='<div class="hero"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffc933" d="M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/><rect x="17" y="24" width="30" height="28" rx="8" fill="#141b3c"/><g fill="#fff"><circle cx="25" cy="31" r="3.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="39" cy="45" r="3.5"/></g></svg><p>Ambil nomor, pantau OTP, dan cek WhatsApp dari satu tempat.</p></div><input id="pw" type="password" autocomplete="current-password" placeholder="Sandi web" aria-label="Sandi web"><button data-act="signin">'+ic('lock')+' Masuk</button><p><small>'+ic('tg')+' Bukan pemilik bot? Buka web lewat tombol di bot Telegram, langsung masuk.</small></p>';
   say(note);
 }
 const base64=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(f)});
@@ -88,7 +106,7 @@ async function run(act,b){
   return true;
 }
 async function show(){
-  $('nav').innerHTML=Object.keys(views).map(n=>`<button ${n===tab?'aria-current="page"':''} data-tab="${n}"><span aria-hidden="true">${icons[n]}</span>${n}</button>`).join('');
+  $('nav').innerHTML=Object.keys(views).map(n=>`<button ${n===tab?'aria-current="page"':''} data-tab="${n}">${ic(icons[n])}${n}</button>`).join('');
   say('Memuat…');const at=tab;
   try{const html=await views[at]();if(at===tab){$('#view').innerHTML=shown=html;say('')}}catch(e){$('#view').innerHTML='';say(e.message)}
 }
