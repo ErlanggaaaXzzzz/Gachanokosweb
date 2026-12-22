@@ -96,7 +96,7 @@ const views={
 };
 const field=(id,hint,act,label)=>`<input id="${id}" placeholder="${hint}"><button data-act="${act}">${label}</button>`;
 views.Fun=async()=>`<h2>${ic('yt')}Musik</h2>${field('q','Judul lagu atau tautan YouTube','music','Cari lagu')}<div id="out"></div><hr><h2>${ic('tt')}TikTok</h2>${field('tt','Tautan TikTok','tiktok','Unduh video')} <button data-act="audio">Unduh audio</button><hr><h2>${ic('sticker')}Stiker</h2><input type="file" id="st" accept="image/*,video/*" aria-label="Foto atau video"><button data-act="sticker">Buat stiker</button>`;
-const adminView=async()=>{const d=await api('adminStatus');return `<p>API key ${d.hasKey?'terpasang':'belum ada'}, notifikasi ${d.notify?'aktif':'mati'}, ${d.users} user.</p>${field('key','API key IVASMS baru','setKey','Simpan key')}<p><button data-act="notify" data-on="${d.notify?'':1}">${d.notify?'Matikan':'Aktifkan'} notifikasi</button> <button data-act="delKey">Hapus key</button></p><textarea id="bc" placeholder="Pesan broadcast"></textarea><button data-act="broadcast">Kirim ke semua user</button><p>${esc(d.broadcast)} <button data-act="refresh">Perbarui</button></p><button data-act="backup">Unduh backup</button><hr><button data-act="stats" data-days="7">Statistik 7 hari</button><button data-act="stats" data-days="30">Statistik 30 hari</button><div id="out"></div>`};
+const adminView=async()=>{const d=await api('adminStatus');return `<p>API key ${d.hasKey?'terpasang':'belum ada'}, notifikasi ${d.notify?'aktif':'mati'}, ${d.users} user.</p>${field('key','API key IVASMS baru','setKey','Simpan key')}<p><button data-act="notify" data-on="${d.notify?'':1}">${d.notify?'Matikan':'Aktifkan'} notifikasi</button> <button data-act="delKey">Hapus key</button></p><textarea id="bc" placeholder="Pesan broadcast"></textarea><button data-act="broadcast">Kirim ke semua user</button><p>${esc(d.broadcast)} <button data-act="refresh">Perbarui</button></p><button data-act="backup">Unduh backup</button><hr><button data-act="stats" data-days="7">Statistik 7 hari</button><button data-act="stats" data-days="30">Statistik 30 hari</button><div id="out"></div><hr><div id="mon"></div>`};
 let songs=[],support=null;
 // Tab API: kelola API key dan dokumentasi untuk bot user.
 let newKey='';
@@ -123,9 +123,9 @@ const since = Date.now() - 120000;
 const { numbers } = await nokos('gacha', { range: ranges[0].range });
 console.log('Nomor:', numbers);
 
-// Cek OTP tiap 15 detik, maksimal 10 menit
-for (let i = 0; i < 40; i++) {
-  await new Promise(ok => setTimeout(ok, 15000));
+// Cek OTP tiap 10 detik, maksimal 10 menit
+for (let i = 0; i < 60; i++) {
+  await new Promise(ok => setTimeout(ok, 10000));
   let messages;
   try {
     ({ messages } = await nokos('inbox'));
@@ -174,9 +174,9 @@ since = time.time() - 120
 numbers = nokos("gacha", {"range": ranges[0]["range"]})["numbers"]
 print("Nomor:", numbers)
 
-# Cek OTP tiap 15 detik, maksimal 10 menit
-for _ in range(40):
-    time.sleep(15)
+# Cek OTP tiap 10 detik, maksimal 10 menit
+for _ in range(60):
+    time.sleep(10)
     try:
         messages = nokos("inbox")["messages"]
     except (NokosError, requests.RequestException) as e:
@@ -194,13 +194,14 @@ const code=(title,text)=>`<div class="head"><h2>${title}</h2><button data-copy="
 views.API=async()=>{
   const k=await api('apikey').catch(()=>null),base=location.origin+'/api/';
   const panel=!k?'<p>API key aktif setelah bot diperbarui.</p>':(newKey?`<p><b>Simpan sekarang.</b> Key ini hanya ditampilkan sekali.</p><pre class="code">${esc(newKey)}</pre><button data-copy="${esc(newKey)}">Salin key</button>`:`<p>${k.has?'Anda sudah punya API key.':'Anda belum punya API key.'}</p>`)+`<button data-act="keycreate">${k.has?'Buat ulang':'Buat API key'}</button>${k.has?'<button data-act="keyrevoke">Hapus key</button>':''}`;
-  return `<h2>${ic('code')}API key</h2>${panel}<hr><h2>Cara menghubungkan</h2><p>1. Buat API key di atas.<br>2. Simpan di bot Anda sebagai variabel <b>NOKOS_KEY</b>, jangan ditulis di kode.<br>3. Kirim permintaan <b>POST</b> ke alamat di bawah dengan header <b>Authorization: Bearer KEY</b>.</p><pre class="code">${esc(base)}</pre>${list([
+  return `<h2>${ic('code')}API key</h2>${panel}<div id="mon"></div><hr><h2>Cara menghubungkan</h2><p>1. Buat API key di atas.<br>2. Simpan di bot Anda sebagai variabel <b>NOKOS_KEY</b>, jangan ditulis di kode.<br>3. Kirim permintaan <b>POST</b> ke alamat di bawah dengan header <b>Authorization: Bearer KEY</b>.</p><pre class="code">${esc(base)}</pre>${list([
     row('stock','Daftar range. Jawaban: {"ranges":[{"range","count","iso"}]}'),
     row('gacha','Ambil nomor acak. Body: {"range":"NAMA RANGE"}. Jawaban: {"numbers":["628..."]}, tanpa tanda +'),
     row('search','Cari nomor. Body: {"digits":"9745"} (3-12 digit). Jawaban sama dengan gacha; kosong bila tidak ada'),
     row('inbox','SMS nomor yang Anda pegang. Jawaban: {"messages":[{"number","text","at","otp"}]}, otp bisa null'),
+    row('live','Status sambungan ke IVASMS. Jawaban: {"ok","checkedAt","interval"}'),
     row('traffic','Range teramai 30 menit terakhir. Jawaban: {"total","rows":[{"range","count","pct"}]}'),
-  ],'')}<p><small>gacha bisa diberi "mode":"wa" (terdaftar WhatsApp) atau "nowa" (belum terdaftar); WhatsApp harus sudah ditautkan di tab WhatsApp. Hasilnya bisa kosong.</small></p><h2>Aturan pakai</h2><p><small>Maksimal 30 permintaan per menit, cek inbox cukup tiap 15 detik. Nomor dipegang 30 menit. Ambil nomor baru akan melepas nomor sebelumnya, termasuk yang diambil di web atau bot. inbox hanya untuk SMS sejak nomor Anda ambil; saringan "at" di contoh tetap disarankan. Jika bot restart, ambil ulang nomornya.</small></p><h2>Kode error</h2><p><small>Jawaban gagal berbentuk {"error":"penjelasan"}.</small></p>${list([
+  ],'')}<p><small>gacha bisa diberi "mode":"wa" (terdaftar WhatsApp) atau "nowa" (belum terdaftar); WhatsApp harus sudah ditautkan di tab WhatsApp. Hasilnya bisa kosong.</small></p><h2>Aturan pakai</h2><p><small>Maksimal 30 permintaan per menit, cek inbox tiap 10 detik (data diperbarui dari IVASMS secepat itu). Nomor dipegang 30 menit. Ambil nomor baru akan melepas nomor sebelumnya, termasuk yang diambil di web atau bot. inbox hanya untuk SMS sejak nomor Anda ambil; saringan "at" di contoh tetap disarankan. Jika bot restart, ambil ulang nomornya.</small></p><h2>Kode error</h2><p><small>Jawaban gagal berbentuk {"error":"penjelasan"}.</small></p>${list([
     row('400','Isian salah, range habis, atau WhatsApp belum ditautkan'),
     row('401','API key salah atau sudah dihapus'),
     row('403','Diblokir atau belum gabung channel'),
@@ -236,6 +237,22 @@ async function run(act,b){
     $('#out').innerHTML=list([row(m.total_messages,`Pesan dalam ${d.days} hari (A2P ${m.a2p_messages}, P2P ${m.p2p_messages})`),row(d.total,'Total nomor IVASMS'),...d.numbers.map(n=>row('+'+n.number,n.range,copy(n.number)))],'')}
   else return false;
   return true;
+}
+// Monitoring: hanya kotak #mon yang diperbarui, agar isian di halaman tidak terhapus.
+const jam=v=>v?new Date(v).toLocaleTimeString('id-ID'):'-';
+async function paintMonitor(){
+  const at=tab;if(!$('#mon')||(at!=='API'&&at!=='Admin'))return;
+  let html;
+  try{
+    if(at==='Admin'){
+      const d=await api('adminMonitor');
+      html=`<h2>${ic('chart')}Monitoring</h2><ul>${row(d.ok?'✅ IVASMS tersambung':'⚠️ IVASMS gangguan',d.error||`Cek terakhir ${jam(d.checkedAt)}, tiap ${d.interval} detik`)}${row(d.recent,'SMS 30 menit terakhir')}${row(d.notify?'Aktif':'Mati','Notifikasi Telegram')}</ul><h2>Pemakaian API key</h2>${list(d.usage.map(u=>row(u.userId,`${u.count} request, terakhir ${u.last} jam ${jam(u.lastAt)}`)),'Belum ada pemakaian sejak bot menyala.')}`;
+    }else{
+      const[d,k]=await Promise.all([api('live'),api('apikey')]),u=k.usage;
+      html=`<ul>${row(d.ok?'✅ Real time':'⚠️ IVASMS gangguan',`Data IVASMS dicek ${jam(d.checkedAt)}, tiap ${d.interval} detik`)}${k.has?row(u?u.count+' request':'Belum dipakai',u?`Key Anda, terakhir ${u.last} jam ${jam(u.lastAt)}`:'Pemakaian key sejak bot menyala'):''}</ul>`;
+    }
+  }catch(e){html=`<p><small>${e.status===404?'Monitoring aktif setelah bot diperbarui.':esc(e.message)}</small></p>`}
+  const box=$('#mon');if(box&&at===tab)box.innerHTML=html;
 }
 // Cek nomor: hasil disimpan di memori agar tetap ada saat pindah tab.
 const cek={draft:'',rows:[],invalid:[],dup:0,total:0,running:false,stop:false,note:''};
@@ -386,7 +403,7 @@ paintTools();
 async function show(){
   $('nav').innerHTML=Object.keys(views).map(n=>`<button ${n===tab?'aria-current="page"':''} data-tab="${n}">${ic(icons[n])}${n}</button>`).join('');
   say('Memuat…');const at=tab;
-  try{const html=await views[at]();if(at===tab){$('#view').innerHTML=shown=html;say('');paintMine();paintCek();if($('#fq')){$('#fq').value=query;filterInbox()}}}catch(e){$('#view').innerHTML='';say(e.message)}
+  try{const html=await views[at]();if(at===tab){$('#view').innerHTML=shown=html;say('');paintMine();paintCek();paintMonitor();if($('#fq')){$('#fq').value=query;filterInbox()}}}catch(e){$('#view').innerHTML='';say(e.message)}
 }
 document.onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;const{tab:t,act,copy:c}=b.dataset;
@@ -426,7 +443,7 @@ document.onclick=async e=>{
 };
 // Realtime: segarkan otomatis selama layar terbuka. Jeda per tab dalam detik.
 const every={Akun:15,Nomor:60,Pesan:10,Traffic:20,WhatsApp:5};
-let shown='',last=Date.now(),otpAt=0,newest=null,ticking=false;
+let shown='',last=Date.now(),otpAt=0,monAt=0,newest=null,ticking=false;
 async function watchOtp(){
   const m=msgs=(await api('inbox')).messages,top=m.reduce((a,x)=>String(x.at)>String(a?.at??'')?x:a,null);
   const key=top?top.number+top.at+top.text:'';
@@ -437,6 +454,7 @@ async function tick(){
   if(!token||document.hidden||ticking)return;ticking=true;
   try{
     const now=Date.now(),at=tab;
+    if(now-monAt>=10000){monAt=now;paintMonitor()}
     if(now-otpAt>=(mine()?10000:20000)){otpAt=now;await watchOtp()}
     if(every[at]&&now-last>=every[at]*1000){
       last=now;const html=await views[at]();
