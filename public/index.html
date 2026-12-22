@@ -198,9 +198,9 @@ views.API=async()=>{
     row('search','Cari nomor. Body: {"digits":"9745"} (3-12 digit). Jawaban sama dengan gacha; kosong bila tidak ada'),
     row('inbox','SMS nomor yang Anda pegang. Jawaban: {"messages":[{"number","text","at","otp"}]}, otp bisa null'),
     row('traffic','Range teramai 30 menit terakhir. Jawaban: {"total","rows":[{"range","count","pct"}]}'),
-  ],'')}<p><small>gacha bisa diberi "mode":"wa" (terdaftar WhatsApp) atau "nowa" (belum terdaftar); WhatsApp harus sudah ditautkan di tab WhatsApp. Hasilnya bisa kosong.</small></p><h2>Aturan pakai</h2><p><small>Maksimal 30 permintaan per menit, cek inbox cukup tiap 15 detik. Nomor dipegang 30 menit. Ambil nomor baru akan melepas nomor sebelumnya, termasuk yang diambil di web atau bot. inbox bisa memuat SMS lama milik pemakai nomor sebelumnya, jadi saring dengan "at" seperti di contoh. Jika bot restart, ambil ulang nomornya.</small></p><h2>Kode error</h2><p><small>Jawaban gagal berbentuk {"error":"penjelasan"}.</small></p>${list([
+  ],'')}<p><small>gacha bisa diberi "mode":"wa" (terdaftar WhatsApp) atau "nowa" (belum terdaftar); WhatsApp harus sudah ditautkan di tab WhatsApp. Hasilnya bisa kosong.</small></p><h2>Aturan pakai</h2><p><small>Maksimal 30 permintaan per menit, cek inbox cukup tiap 15 detik. Nomor dipegang 30 menit. Ambil nomor baru akan melepas nomor sebelumnya, termasuk yang diambil di web atau bot. inbox hanya untuk SMS sejak nomor Anda ambil; saringan "at" di contoh tetap disarankan. Jika bot restart, ambil ulang nomornya.</small></p><h2>Kode error</h2><p><small>Jawaban gagal berbentuk {"error":"penjelasan"}.</small></p>${list([
     row('400','Isian salah, range habis, atau WhatsApp belum ditautkan'),
-    row('401','API key salah atau sudah dihapus (baca pesan error)'),
+    row('401','API key salah atau sudah dihapus'),
     row('403','Diblokir atau belum gabung channel'),
     row('404','Nama endpoint salah'),
     row('413','Body lebih dari 4 KB'),
