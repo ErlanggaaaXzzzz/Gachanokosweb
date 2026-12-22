@@ -56,6 +56,8 @@ h2{font-size:18px;margin:8px 0 10px;display:flex;align-items:center;gap:10px}
 .tools{display:flex;align-items:center;gap:6px;min-width:0}.tools button{flex:none;margin:0;padding:8px;line-height:0;border-radius:12px;background:var(--glass);color:var(--ink)}
 li.sim.warn{border-color:#ff5d5d;background:rgba(255,70,70,.18)}li.warn>div>small{color:var(--ink);font-weight:600}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px}.head button{margin:0;padding:8px 14px}
+.i.code{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m8 7-5 5 5 5M16 7l5 5-5 5'/></svg>")}
+pre.code{white-space:pre;overflow-x:auto;font:12px/1.6 ui-monospace,Menlo,monospace}
 </style>
 <main><h1><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffc933" d="M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/><rect x="17" y="24" width="30" height="28" rx="8" fill="#141b3c"/><g fill="#fff"><circle cx="25" cy="31" r="3.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="39" cy="45" r="3.5"/></g></svg>Gacha<em>Nokos</em></span> <span class="tools"><span id="live" role="status"></span><button id="sound" data-act="sound"></button><button id="theme" data-act="theme"></button></span></h1><nav></nav><div id="view"></div><p id="msg" role="status"></p></main><div id="toast" role="alert" hidden></div>
 <script>
@@ -94,13 +96,83 @@ const field=(id,hint,act,label)=>`<input id="${id}" placeholder="${hint}"><butto
 views.Fun=async()=>`<h2>${ic('yt')}Musik</h2>${field('q','Judul lagu atau tautan YouTube','music','Cari lagu')}<div id="out"></div><hr><h2>${ic('tt')}TikTok</h2>${field('tt','Tautan TikTok','tiktok','Unduh video')} <button data-act="audio">Unduh audio</button><hr><h2>${ic('sticker')}Stiker</h2><input type="file" id="st" accept="image/*,video/*" aria-label="Foto atau video"><button data-act="sticker">Buat stiker</button>`;
 const adminView=async()=>{const d=await api('adminStatus');return `<p>API key ${d.hasKey?'terpasang':'belum ada'}, notifikasi ${d.notify?'aktif':'mati'}, ${d.users} user.</p>${field('key','API key IVASMS baru','setKey','Simpan key')}<p><button data-act="notify" data-on="${d.notify?'':1}">${d.notify?'Matikan':'Aktifkan'} notifikasi</button> <button data-act="delKey">Hapus key</button></p><textarea id="bc" placeholder="Pesan broadcast"></textarea><button data-act="broadcast">Kirim ke semua user</button><p>${esc(d.broadcast)} <button data-act="refresh">Perbarui</button></p><button data-act="backup">Unduh backup</button><hr><button data-act="stats" data-days="7">Statistik 7 hari</button><button data-act="stats" data-days="30">Statistik 30 hari</button><div id="out"></div>`};
 let songs=[],report=[],support=null;
-const icons={Nomor:'sim',Cari:'search',Pesan:'chat',Traffic:'chart',WhatsApp:'wa',Fun:'spark',Akun:'user',Admin:'gear'};
-views.Akun=async()=>{const d=await api('status');return `<ul>${row(d.linked?'Tertaut':'Belum tertaut','WhatsApp checker',ic('wa'))}</ul>${support?`<p><a href="${esc(support)}" target="_blank" rel="noopener">${ic('tg')} Hubungi support</a></p>`:''}<button data-act="signout">Keluar dari web</button>`};
+// Tab API: kelola API key dan dokumentasi untuk bot user.
+let newKey='';
+const exampleJs=base=>`// Node.js 20 ke atas
+const API = '${base}';
+const KEY = process.env.NOKOS_KEY;
+
+async function nokos(name, body = {}) {
+  const r = await fetch(API + name, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + KEY },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+
+const { ranges } = await nokos('stock');
+const { numbers } = await nokos('gacha', { range: ranges[0].range });
+console.log('Nomor:', numbers);
+
+// Cek OTP tiap 15 detik, maksimal 10 menit
+for (let i = 0; i < 40; i++) {
+  await new Promise(ok => setTimeout(ok, 15000));
+  const { messages } = await nokos('inbox');
+  const sms = messages.find(m => numbers.includes(m.number) && m.otp);
+  if (sms) { console.log('OTP:', sms.otp); break; }
+}`;
+const examplePy=base=>`# pip install requests
+import os, time, requests
+
+API = "${base}"
+HEADERS = {"Authorization": "Bearer " + os.environ["NOKOS_KEY"]}
+
+def nokos(name, body=None):
+    r = requests.post(API + name, json=body or {}, headers=HEADERS, timeout=110)
+    data = r.json()
+    if not r.ok:
+        raise RuntimeError(data["error"])
+    return data
+
+ranges = nokos("stock")["ranges"]
+numbers = nokos("gacha", {"range": ranges[0]["range"]})["numbers"]
+print("Nomor:", numbers)
+
+for _ in range(40):
+    time.sleep(15)
+    sms = [m for m in nokos("inbox")["messages"] if m["number"] in numbers and m["otp"]]
+    if sms:
+        print("OTP:", sms[0]["otp"])
+        break`;
+const code=(title,text)=>`<div class="head"><h2>${title}</h2><button data-copy="${esc(text)}">Salin</button></div><pre class="code">${esc(text)}</pre>`;
+views.API=async()=>{
+  const k=await api('apikey').catch(()=>null),base=location.origin+'/api/';
+  const panel=!k?'<p>API key aktif setelah bot diperbarui.</p>':(newKey?`<p><b>Simpan sekarang.</b> Key ini hanya ditampilkan sekali.</p><pre class="code">${esc(newKey)}</pre><button data-copy="${esc(newKey)}">Salin key</button>`:`<p>${k.has?'Anda sudah punya API key.':'Anda belum punya API key.'}</p>`)+`<button data-act="keycreate">${k.has?'Buat ulang':'Buat API key'}</button>${k.has?'<button data-act="keyrevoke">Hapus key</button>':''}`;
+  return `<h2>${ic('code')}API key</h2>${panel}<hr><h2>Cara menghubungkan</h2><p>1. Buat API key di atas.<br>2. Simpan di bot Anda sebagai variabel <b>NOKOS_KEY</b>, jangan ditulis di kode.<br>3. Kirim permintaan <b>POST</b> ke alamat di bawah dengan header <b>Authorization: Bearer KEY</b>.</p><pre class="code">${esc(base)}</pre>${list([
+    row('stock','Daftar range dan jumlah nomor'),
+    row('gacha','Ambil nomor acak. Body: {"range":"NAMA RANGE"}'),
+    row('search','Cari nomor. Body: {"digits":"9745"}'),
+    row('inbox','SMS dan OTP untuk nomor yang Anda ambil'),
+    row('traffic','Range teramai 30 menit terakhir'),
+  ],'')}<p><small>Batas 30 permintaan per menit. Ambil nomor baru akan melepas nomor sebelumnya, termasuk yang diambil di web atau bot.</small></p>${code('Contoh JavaScript',exampleJs(base))}${code('Contoh Python',examplePy(base))}`;
+};
+const icons={API:'code',Nomor:'sim',Cari:'search',Pesan:'chat',Traffic:'chart',WhatsApp:'wa',Fun:'spark',Akun:'user',Admin:'gear'};
+function accountForm(a){
+  if(!a)return'';
+  const name=a.name||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'';
+  return `<h2>${ic('lock')}${a.registered?'Ubah akun web':'Daftar akun web'}</h2><p><small>Untuk masuk dari browser biasa tanpa mengetik /web.</small></p><input id="rname" placeholder="Nama Telegram" aria-label="Nama Telegram" value="${esc(name)}"><ul>${row(a.id,'ID Telegram Anda',copy(a.id))}</ul><input id="rpw" type="password" autocomplete="new-password" placeholder="Password, minimal 8 karakter" aria-label="Password baru"><input id="rpw2" type="password" autocomplete="new-password" placeholder="Ulangi password" aria-label="Ulangi password"><button data-act="register">${a.registered?'Simpan':'Daftar'}</button><hr>`;
+}
+views.Akun=async()=>{const d=await api('status'),a=await api('account').catch(()=>null);return accountForm(a)+`<ul>${row(d.linked?'Tertaut':'Belum tertaut','WhatsApp checker',ic('wa'))}</ul>${support?`<p><a href="${esc(support)}" target="_blank" rel="noopener">${ic('tg')} Hubungi support</a></p>`:''}<button data-act="signout">Keluar dari web</button>`};
 function loginView(note=''){
   token=null;try{localStorage.removeItem('t')}catch{}
-  msgs=[];newest=null;query='';$('#toast').hidden=true;
+  newKey='';msgs=[];newest=null;query='';$('#toast').hidden=true;
   $('nav').innerHTML='';$('#live').textContent='';
-  $('#view').innerHTML='<div class="hero"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffc933" d="M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/><rect x="17" y="24" width="30" height="28" rx="8" fill="#141b3c"/><g fill="#fff"><circle cx="25" cy="31" r="3.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="39" cy="45" r="3.5"/></g></svg><p>Ambil nomor, pantau OTP, dan cek WhatsApp dari satu tempat.</p></div><input id="pw" type="password" autocomplete="current-password" placeholder="Sandi web" aria-label="Sandi web"><button data-act="signin">'+ic('lock')+' Masuk</button><p><small>'+ic('tg')+' Bukan pemilik bot? Buka web lewat tombol di bot Telegram, langsung masuk.</small></p>';
+  $('#view').innerHTML='<div class="hero"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffc933" d="M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/><rect x="17" y="24" width="30" height="28" rx="8" fill="#141b3c"/><g fill="#fff"><circle cx="25" cy="31" r="3.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="39" cy="45" r="3.5"/></g></svg><p>Ambil nomor, pantau OTP, dan cek WhatsApp dari satu tempat.</p></div><input id="uid" inputmode="numeric" autocomplete="username" placeholder="ID Telegram" aria-label="ID Telegram"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button data-act="signin">'+ic('lock')+' Masuk</button><p><small>Belum punya akun? Buka lewat Telegram, lalu daftar di tab Akun. Pemilik bot boleh mengosongkan ID dan memakai sandi web.</small></p><p id="tglink" hidden><a target="_blank" rel="noopener">'+ic('tg')+' Buka di Telegram</a></p>';
+  $('#uid').value=pref('uid')||'';
+  api('info').then(d=>{const p=$('#tglink');if(p&&d.bot){p.firstChild.href=`https://t.me/${encodeURIComponent(d.bot)}?start=web`;p.hidden=false}}).catch(()=>{});
   say(note);
 }
 const base64=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(f)});
@@ -208,9 +280,19 @@ document.onclick=async e=>{
   if(act==='sound'){soundOn=!soundOn;setPref('sound',soundOn?'on':'off');paintTools();unlockAudio();return beep()}
   if(act==='closetoast'){$('#toast').hidden=true;return}
   if(act==='signout'){try{localStorage.removeItem('mine')}catch{}return loginView('Anda sudah keluar.')}
-  if(act==='signin'){b.disabled=true;try{token=(await api('login',{password:$('#pw').value})).token;try{localStorage.setItem('t',token)}catch{}say('');await enter()}catch(err){say(err.message)}finally{b.disabled=false}return}
+  if(act==='signin'){b.disabled=true;const uid=$('#uid').value.trim();try{token=(await api('login',{userId:uid||undefined,password:$('#pw').value})).token;setPref('uid',uid);try{localStorage.setItem('t',token)}catch{}say('');await enter()}catch(err){say(err.message)}finally{b.disabled=false}return}
   b.disabled=true;say('Memproses…');
   try{
+    if(act==='register'){
+      if($('#rpw').value!==$('#rpw2').value)throw Error('Password tidak sama.');
+      const d=await api('register',{name:$('#rname').value,password:$('#rpw').value});
+      setPref('uid',d.id);await show();return say('Akun tersimpan. Di browser, masuk dengan ID Telegram dan password ini.');
+    }
+    if(act==='keycreate'||act==='keyrevoke'){
+      if(!confirm(act==='keyrevoke'?'Hapus API key? Bot yang memakainya akan berhenti.':'Buat API key baru? Key lama langsung mati.'))return say('');
+      const d=await api(act==='keycreate'?'apikeyCreate':'apikeyRevoke');
+      newKey=d.key||'';await show();return say(newKey?'API key dibuat.':'API key dihapus.');
+    }
     if(await run(act,b))return say(window.Telegram?.WebApp?.initData&&['mp3','tiktok','audio','sticker'].includes(act)?'Terkirim ke chat bot.':'Selesai.');
     if(act==='gacha'){
       const body={range:$('#range').value,mode:$('#mode').value},stop=roll($('#out'));let d;
