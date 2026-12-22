@@ -56,6 +56,7 @@ h2{font-size:18px;margin:8px 0 10px;display:flex;align-items:center;gap:10px}
 .tools{display:flex;align-items:center;gap:6px;min-width:0}.tools button{flex:none;margin:0;padding:8px;line-height:0;border-radius:12px;background:var(--glass);color:var(--ink)}
 li.sim.warn{border-color:#ff5d5d;background:rgba(255,70,70,.18)}li.warn>div>small{color:var(--ink);font-weight:600}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px}.head button{margin:0;padding:8px 14px}
+.i.check{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='m8 12 3 3 5-6'/></svg>")}
 .i.code{--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m8 7-5 5 5 5M16 7l5 5-5 5'/></svg>")}
 pre.code{white-space:pre;overflow-x:auto;font:12px/1.6 ui-monospace,Menlo,monospace}
 </style>
@@ -78,7 +79,7 @@ async function api(name,body={}){
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);return{more:r.headers.has('x-more')};
   }
   const d=await r.json().catch(()=>({error:'Server bot tidak bisa dihubungi.'}));
-  if(!r.ok)throw Error(d.error);return d;
+  if(!r.ok)throw Object.assign(Error(d.error),{status:r.status});return d;
 }
 const row=(a,b,extra='')=>`<li><div><b>${esc(a)}</b><small>${esc(b)}</small></div>${extra}</li>`;
 const copy=v=>`<button data-copy="${esc(v)}">Salin</button>`;
@@ -88,14 +89,15 @@ const form=(id,hint,label)=>`<input id="${id}" placeholder="${hint}" inputmode="
 const views={
   Nomor:async()=>{const d=await api('stock');return `<select id="range" aria-label="Range">${d.ranges.map(r=>`<option value="${esc(r.range)}">${esc(r.range)} (${r.count} nomor)</option>`).join('')}</select><select id="mode" aria-label="Filter WhatsApp"><option value="all">Semua nomor</option><option value="wa">Terdaftar WhatsApp</option><option value="nowa">Belum terdaftar WhatsApp</option></select><button data-act="gacha">Ambil nomor</button><div id="out"></div><div id="mine"></div>`},
   Cari:async()=>form('search','Digit nomor, misal 9745','Cari nomor')+'<div id="mine"></div>',
+  Cek:async()=>`<h2>${ic('wa')}Cek nomor</h2><textarea id="nums" placeholder="Satu nomor per baris, atau pisahkan dengan koma&#10;+6281234567890, +14155552671" aria-label="Daftar nomor">${esc(cek.draft)}</textarea><input type="file" id="txt" accept=".txt" aria-label="Ambil dari file TXT"><button id="cekgo" data-act="cekstart">Mulai cek</button><button id="cekstop" data-act="cekstop">Batalkan</button><p><small>Butuh WhatsApp tertaut. Dengan menekan Mulai, Anda menyatakan berwenang memeriksa nomor ini. Jangan tutup halaman selama proses.</small></p><div id="cekout"></div>`,
   Pesan:async()=>{const d=await api('inbox');return '<input id="fq" type="search" placeholder="Cari nomor atau isi SMS" aria-label="Cari SMS"><div id="inbox">'+list(d.messages.map(m=>row(m.otp||'SMS',`+${m.number}: ${m.text}`,m.otp?copy(m.otp):'')),'Belum ada SMS untuk nomor Anda.')+'</div><p id="none" hidden>Tidak ada SMS yang cocok.</p>'},
   Traffic:async()=>{const d=await api('traffic');return list(d.rows.map(r=>row(r.range,`${r.count} SMS, ${r.pct}%`)),'Belum ada SMS dalam 30 menit terakhir.')},
-  WhatsApp:async()=>{const d=await api('status');return `<h2>${ic('wa')}WhatsApp</h2><p>${d.linked?'Akun tertaut.':'Belum tertaut.'} ${esc(d.message)}</p>${d.qr?`<img src="${esc(d.qr)}" alt="QR penautan WhatsApp">`:''}${d.code?`<ul>${row(d.code,'Kode pairing',copy(d.code))}</ul>`:''}`+(d.linked?'<textarea id="bulk" placeholder="Satu nomor per baris"></textarea><input type="file" id="txt" accept=".txt" aria-label="File TXT"><button data-act="bulk">Cek nomor</button><div id="out"></div>'+'<p><button data-act="logout">Putuskan WhatsApp</button></p>':form('pair','Nomor Anda, misal 628123456789','Minta kode')+' <button data-act="pair" data-method="qr">Tautkan via QR</button><p><button data-act="refresh">Perbarui status</button></p>')},
+  WhatsApp:async()=>{const d=await api('status');return `<h2>${ic('wa')}WhatsApp</h2><p>${d.linked?'Akun tertaut.':'Belum tertaut.'} ${esc(d.message)}</p>${d.qr?`<img src="${esc(d.qr)}" alt="QR penautan WhatsApp">`:''}${d.code?`<ul>${row(d.code,'Kode pairing',copy(d.code))}</ul>`:''}`+(d.linked?'<button data-tab="Cek">Cek nomor</button><p><button data-act="logout">Putuskan WhatsApp</button></p>':form('pair','Nomor Anda, misal 628123456789','Minta kode')+' <button data-act="pair" data-method="qr">Tautkan via QR</button><p><button data-act="refresh">Perbarui status</button></p>')},
 };
 const field=(id,hint,act,label)=>`<input id="${id}" placeholder="${hint}"><button data-act="${act}">${label}</button>`;
 views.Fun=async()=>`<h2>${ic('yt')}Musik</h2>${field('q','Judul lagu atau tautan YouTube','music','Cari lagu')}<div id="out"></div><hr><h2>${ic('tt')}TikTok</h2>${field('tt','Tautan TikTok','tiktok','Unduh video')} <button data-act="audio">Unduh audio</button><hr><h2>${ic('sticker')}Stiker</h2><input type="file" id="st" accept="image/*,video/*" aria-label="Foto atau video"><button data-act="sticker">Buat stiker</button>`;
 const adminView=async()=>{const d=await api('adminStatus');return `<p>API key ${d.hasKey?'terpasang':'belum ada'}, notifikasi ${d.notify?'aktif':'mati'}, ${d.users} user.</p>${field('key','API key IVASMS baru','setKey','Simpan key')}<p><button data-act="notify" data-on="${d.notify?'':1}">${d.notify?'Matikan':'Aktifkan'} notifikasi</button> <button data-act="delKey">Hapus key</button></p><textarea id="bc" placeholder="Pesan broadcast"></textarea><button data-act="broadcast">Kirim ke semua user</button><p>${esc(d.broadcast)} <button data-act="refresh">Perbarui</button></p><button data-act="backup">Unduh backup</button><hr><button data-act="stats" data-days="7">Statistik 7 hari</button><button data-act="stats" data-days="30">Statistik 30 hari</button><div id="out"></div>`};
-let songs=[],report=[],support=null;
+let songs=[],support=null;
 // Tab API: kelola API key dan dokumentasi untuk bot user.
 let newKey='';
 const exampleJs=base=>`// Node.js 20 ke atas
@@ -208,7 +210,7 @@ views.API=async()=>{
     row('500-504','Bot offline atau IVASMS bermasalah, coba lagi nanti'),
   ],'')}${code('Contoh JavaScript',exampleJs(base))}${code('Contoh Python',examplePy(base))}`;
 };
-const icons={API:'code',Nomor:'sim',Cari:'search',Pesan:'chat',Traffic:'chart',WhatsApp:'wa',Fun:'spark',Akun:'user',Admin:'gear'};
+const icons={Cek:'check',API:'code',Nomor:'sim',Cari:'search',Pesan:'chat',Traffic:'chart',WhatsApp:'wa',Fun:'spark',Akun:'user',Admin:'gear'};
 function accountForm(a){
   if(!a)return'';
   const name=a.name||window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'';
@@ -217,7 +219,7 @@ function accountForm(a){
 views.Akun=async()=>{const d=await api('status'),a=await api('account').catch(()=>null);return accountForm(a)+`<ul>${row(d.linked?'Tertaut':'Belum tertaut','WhatsApp checker',ic('wa'))}</ul>${support?`<p><a href="${esc(support)}" target="_blank" rel="noopener">${ic('tg')} Hubungi support</a></p>`:''}<button data-act="signout">Keluar dari web</button>`};
 function loginView(note=''){
   token=null;try{localStorage.removeItem('t')}catch{}
-  newKey='';msgs=[];newest=null;query='';$('#toast').hidden=true;
+  newKey='';msgs=[];newest=null;query='';resetCek();$('#toast').hidden=true;
   $('nav').innerHTML='';$('#live').textContent='';
   $('#view').innerHTML='<div class="hero"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffc933" d="M14 4h26l16 16v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/><rect x="17" y="24" width="30" height="28" rx="8" fill="#141b3c"/><g fill="#fff"><circle cx="25" cy="31" r="3.5"/><circle cx="32" cy="38" r="3.5"/><circle cx="39" cy="45" r="3.5"/></g></svg><p>Ambil nomor, pantau OTP, dan cek WhatsApp dari satu tempat.</p></div><input id="uid" inputmode="numeric" autocomplete="username" placeholder="ID Telegram" aria-label="ID Telegram"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button data-act="signin">'+ic('lock')+' Masuk</button><p><small>Belum punya akun? Buka lewat Telegram, lalu daftar di tab Akun. Pemilik bot boleh mengosongkan ID dan memakai sandi web.</small></p><p id="tglink" hidden><a target="_blank" rel="noopener">'+ic('tg')+' Buka di Telegram</a></p>';
   $('#uid').value=pref('uid')||'';
@@ -232,16 +234,76 @@ async function run(act,b){
   else if(act==='sticker'){const f=$('#st').files[0];if(!f||f.size>3e6)throw Error('Pilih file maksimal 3 MB.');await api('sticker',{type:f.type,data:await base64(f)})}
   else if(act==='stats'){const d=await api('ivStats',{days:b.dataset.days}),m=d.summary;
     $('#out').innerHTML=list([row(m.total_messages,`Pesan dalam ${d.days} hari (A2P ${m.a2p_messages}, P2P ${m.p2p_messages})`),row(d.total,'Total nomor IVASMS'),...d.numbers.map(n=>row('+'+n.number,n.range,copy(n.number)))],'')}
-  else if(act==='report'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report.join('\n')],{type:'text/plain'}));a.download='hasil-cek.txt';a.click()}
-  else if(act==='bulk'){
-    const f=$('#txt').files[0],nums=(f?await f.text():$('#bulk').value).split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).slice(0,500),out=[];
-    for(const n of nums){try{const d=await api('check',{phone:n});out.push(`${d.number}: ${{registered:'terdaftar',unregistered:'belum terdaftar'}[d.status]||'tidak diketahui'}`)}catch(e){out.push(`${n}: ${e.message}`)}
-      $('#out').innerHTML=`<pre>${esc(out.join('\n'))}</pre>`;say(`${out.length}/${nums.length}`);await new Promise(r=>setTimeout(r,1600))}
-    report=out;$('#out').insertAdjacentHTML('beforeend','<button data-act="report">Unduh laporan TXT</button>');
-  }
   else return false;
   return true;
 }
+// Cek nomor: hasil disimpan di memori agar tetap ada saat pindah tab.
+const cek={draft:'',rows:[],invalid:[],dup:0,total:0,running:false,stop:false,note:''};
+let cekRun=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const STATUS={registered:'✅ Terdaftar',unregistered:'❌ Belum terdaftar',unknown:'⚠️ Tidak diketahui'};
+const TYPE={business:'WhatsApp Business',regular:'WhatsApp biasa'};
+const PICTURE={available:'tersedia',none:'tidak ada',hidden:'disembunyikan',error:'gagal diambil'};
+function cekDetail(r){
+  if(r.status==='unknown')return r.reason?[r.reason]:[];
+  if(r.status!=='registered')return[];
+  const b=r.business||{},out=[];
+  if(TYPE[r.accountType])out.push('Jenis: '+TYPE[r.accountType]);
+  if(r.bio)out.push('Bio: '+r.bio);else if(r.bioState)out.push(r.bioNote);
+  if(r.bio&&r.bioSetAt)out.push('Bio diubah: '+new Date(r.bioSetAt).toLocaleDateString('id-ID'));
+  if(r.profilePicture)out.push('Foto profil: '+PICTURE[r.profilePicture]);
+  for(const[k,v]of[['Kategori',b.category],['Deskripsi',b.description],['Website',b.website?.join(', ')],['Email',b.email],['Alamat',b.address]])if(v)out.push(k+': '+v);
+  return out;
+}
+const cekOf=s=>cek.rows.filter(r=>r.status===s).map(r=>r.number);
+function cekText(){
+  const lines=cek.rows.map(r=>[r.number+' - '+STATUS[r.status].slice(2).trim(),...cekDetail(r).map(x=>'    '+x)].join('\n'));
+  return lines.concat(cek.invalid.map(x=>x.raw+' - Tidak valid: '+x.reason)).join('\n');
+}
+function paintCek(){
+  const box=$('#cekout');if(!box)return;
+  $('#cekgo').disabled=cek.running;$('#cekstop').hidden=!cek.running;
+  const yes=cekOf('registered'),no=cekOf('unregistered'),type=t=>cek.rows.filter(r=>r.accountType===t).length;
+  const sum=cek.rows.length?`<pre>Diperiksa ${cek.rows.length}/${cek.total}\nTerdaftar: ${yes.length} (Business ${type('business')}, biasa ${type('regular')})\nBelum terdaftar: ${no.length}\nTidak diketahui: ${cekOf('unknown').length}${cek.dup?'\nDuplikat dilewati: '+cek.dup:''}</pre>`:'';
+  const tools=cek.rows.length&&!cek.running?`${yes.length?`<button data-copy="${esc(yes.join('\n'))}">Salin terdaftar</button>`:''}${no.length?`<button data-copy="${esc(no.join('\n'))}">Salin belum terdaftar</button>`:''}<button data-copy="${esc(cekText())}">Salin semua hasil</button><button data-act="cektxt">Unduh TXT</button>`:'';
+  const item=r=>`<li><div><b>${esc(r.number)}</b><small>${STATUS[r.status]}</small>${cekDetail(r).map(x=>`<small>${esc(x)}</small>`).join('')}</div>${copy(r.number)}</li>`;
+  const bad=cek.invalid.map(x=>`<li><div><b>${esc(x.raw)}</b><small>Tidak valid: ${esc(x.reason)}</small></div></li>`);
+  box.innerHTML=`<p role="status">${esc(cek.note)}</p>`+sum+tools+`<ul>${cek.rows.map(item).join('')}${bad.join('')}</ul>`;
+}
+async function startCek(){
+  if(cek.running)return;
+  const run=++cekRun,live=()=>run===cekRun&&!cek.stop;
+  Object.assign(cek,{running:true,stop:false,rows:[],invalid:[],dup:0,total:0,note:'Menyiapkan…'});paintCek();
+  try{
+    let p;
+    try{p=await api('checkPrepare',{text:cek.draft})}catch(e){
+      if(e.status!==404)throw e; // bot versi lama belum punya checkPrepare
+      p={numbers:[...new Set(cek.draft.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))].slice(0,500),invalid:[],duplicates:0,delayMs:1500};
+      if(!p.numbers.length)throw Error('Isi nomor dulu.');
+    }
+    if(run!==cekRun)return;
+    Object.assign(cek,{invalid:p.invalid,dup:p.duplicates,total:p.numbers.length});
+    for(const n of p.numbers){
+      if(!live())break;
+      cek.note=`Memeriksa ${n}…`;paintCek();
+      let r;
+      for(let tryNo=0;!r&&live();tryNo++){
+        try{r=await api('check',{phone:n})}catch(e){
+          // Sesi habis, akses ditutup, atau WhatsApp putus: hentikan, jangan tandai semua nomor gagal.
+          if(e.status===401||e.status===403||/Tautkan WhatsApp/.test(e.message))throw e;
+          if(tryNo<2&&(e.status===429||e.status>=500||!e.status))await wait(p.delayMs+1000);
+          else r={number:n,status:'unknown',reason:e.message};
+        }
+      }
+      if(run!==cekRun)return;
+      if(r){cek.rows.push(r);paintCek()}
+      if(live()&&cek.rows.length<cek.total)await wait(p.delayMs+100);
+    }
+    cek.note=cek.stop?'Dibatalkan.':'Selesai.';
+  }catch(e){if(run===cekRun)cek.note=e.message}
+  finally{if(run===cekRun){cek.running=false;paintCek()}}
+}
+function resetCek(){cekRun++;Object.assign(cek,{draft:'',rows:[],invalid:[],dup:0,total:0,running:false,stop:false,note:''})}
 // Nomor saya: hanya pengambilan terakhir, karena bot melepas nomor lama saat nomor baru diambil.
 const HOLD=30*60000;
 let msgs=[],query='',toastTimer;
@@ -290,7 +352,12 @@ function result(d){
   if(d.numbers.length){saveMine(d.numbers);if(out)out.innerHTML='';paintMine()}
   else if(out)out.innerHTML=numbers(d);
 }
-document.oninput=e=>{if(e.target.id==='fq'){query=e.target.value;filterInbox()}};
+document.oninput=e=>{if(e.target.id==='fq'){query=e.target.value;filterInbox()}else if(e.target.id==='nums')cek.draft=e.target.value};
+document.onchange=async e=>{
+  const f=e.target.id==='txt'&&e.target.files[0];if(!f)return;
+  if(f.size>1e6)return say('File terlalu besar, maksimal 1 MB.');
+  cek.draft=$('#nums').value=await f.text();
+};
 setInterval(countdown,1000);
 // Tema dan suara notifikasi, disimpan di perangkat.
 const pref=k=>{try{return localStorage.getItem(k)}catch{return null}};
@@ -319,7 +386,7 @@ paintTools();
 async function show(){
   $('nav').innerHTML=Object.keys(views).map(n=>`<button ${n===tab?'aria-current="page"':''} data-tab="${n}">${ic(icons[n])}${n}</button>`).join('');
   say('Memuat…');const at=tab;
-  try{const html=await views[at]();if(at===tab){$('#view').innerHTML=shown=html;say('');paintMine();if($('#fq')){$('#fq').value=query;filterInbox()}}}catch(e){$('#view').innerHTML='';say(e.message)}
+  try{const html=await views[at]();if(at===tab){$('#view').innerHTML=shown=html;say('');paintMine();paintCek();if($('#fq')){$('#fq').value=query;filterInbox()}}}catch(e){$('#view').innerHTML='';say(e.message)}
 }
 document.onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;const{tab:t,act,copy:c}=b.dataset;
@@ -327,6 +394,9 @@ document.onclick=async e=>{
   if(c){await navigator.clipboard.writeText(c);return say('Disalin.')}
   if(act==='theme'){theme=isDark()?'light':'dark';setPref('theme',theme);return paintTools()}
   if(act==='sound'){soundOn=!soundOn;setPref('sound',soundOn?'on':'off');paintTools();unlockAudio();return beep()}
+  if(act==='cekstart'){cek.draft=$('#nums').value;return startCek()}
+  if(act==='cekstop'){cek.stop=true;cek.note='Membatalkan setelah nomor ini…';return paintCek()}
+  if(act==='cektxt'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cekText()],{type:'text/plain'}));a.download='hasil-cek.txt';a.click();return}
   if(act==='closetoast'){$('#toast').hidden=true;return}
   if(act==='signout'){try{localStorage.removeItem('mine')}catch{}return loginView('Anda sudah keluar.')}
   if(act==='signin'){b.disabled=true;const uid=$('#uid').value.trim();try{token=(await api('login',{userId:uid||undefined,password:$('#pw').value})).token;setPref('uid',uid);try{localStorage.setItem('t',token)}catch{}say('');await enter()}catch(err){say(err.message)}finally{b.disabled=false}return}
@@ -349,7 +419,6 @@ document.onclick=async e=>{
       result(d);
     }
     else if(act==='search')result(await api('search',{digits:$('#search').value}));
-    else if(act==='check'){const d=await api('check',{phone:$('#check').value});$('#out').innerHTML=`<ul>${row(d.number,{registered:'Terdaftar di WhatsApp',unregistered:'Belum terdaftar'}[d.status]||'Tidak diketahui')}</ul>`}
     else if(act==='backup')await api('backup');
     else{if(act!=='refresh'){if((act==='delKey'||act==='broadcast')&&!confirm('Lanjutkan?'))return say('');await api(act,{pair:()=>({phone:$('#pair').value,method:b.dataset.method}),setKey:()=>({key:$('#key').value}),notify:()=>({on:!!b.dataset.on}),broadcast:()=>({text:$('#bc').value})}[act]?.())}if(act==='pair')await new Promise(r=>setTimeout(r,5000));return await show()}
     say('');
