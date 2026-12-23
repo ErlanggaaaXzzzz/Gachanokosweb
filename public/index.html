@@ -482,7 +482,7 @@ document.onclick=async e=>{
   }catch(err){say(err.message)}finally{b.disabled=false}
 };
 // Realtime: segarkan otomatis selama layar terbuka. Jeda per tab dalam detik.
-const every={Akun:15,Nomor:60,Pesan:10,Traffic:20,WhatsApp:5};
+const every={Akun:15,Nomor:10,Pesan:10,Traffic:20,WhatsApp:5};
 let shown='',last=Date.now(),otpAt=0,monAt=0,newest=null,ticking=false;
 async function watchOtp(){
   const m=msgs=(await api('inbox')).messages,top=m.reduce((a,x)=>String(x.at)>String(a?.at??'')?x:a,null);
@@ -501,7 +501,7 @@ async function tick(){
     if(every[at]&&now-last>=every[at]*1000){
       last=now;const html=await views[at]();
       if(at===tab&&html!==shown){
-        if(at==='Nomor'){const t=document.createElement('div');t.innerHTML=html;const s=$('#range'),v=s?.value;if(s){s.innerHTML=t.querySelector('#range').innerHTML;s.value=v}}
+        if(at==='Nomor'){const t=document.createElement('div');t.innerHTML=html;const s=$('#range'),v=s?.value;if(s){s.innerHTML=t.querySelector('#range').innerHTML;if([...s.options].some(o=>o.value===v))s.value=v}} // range yang sudah dihapus tidak dipertahankan
         else if(at==='Pesan'&&$('#inbox')){const t=document.createElement('div');t.innerHTML=html;$('#inbox').innerHTML=t.querySelector('#inbox').innerHTML;filterInbox()} // kotak cari tetap utuh
         else $('#view').innerHTML=html;
         shown=html;
